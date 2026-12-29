@@ -1,0 +1,53 @@
+from pathlib import Path
+import hashlib
+
+# Monitor only our own test folder
+TEST_FOLDER = Path(__file__).parent / "test_folder"
+
+def hash_file(path):
+    """Return the SHA-256 hash of a file, or None if unavailable."""
+    sha256 = hashlib.sha256()
+
+    try:
+        with path.open("rb") as file:
+            while True:
+                chunk = file.read(4096)
+
+                if not chunk:
+                    break
+
+                sha256.update(chunk)
+
+        return sha256.hexdigest()
+
+    except OSError as error:
+        print(f"[ERROR] Cannot read {path.name}: {error}")
+        return None
+
+def main():
+    if not TEST_FOLDER.is_dir():
+        print(f"[ERROR] Test folder not found: {TEST_FOLDER}")
+        return
+
+    files = sorted(
+        path for path in TEST_FOLDER.iterdir()
+        if path.is_file()
+    )
+
+    if not files:
+        print("[INFO] No files found in test_folder.")
+        return
+
+    print("FileWatch - SHA-256 File Integrity Checker")
+    print("-" * 55)
+
+    for path in files:
+        file_hash = hash_file(path)
+
+        if file_hash is not None:
+            print(f"File: {path.name}")
+            print(f"SHA-256: {file_hash}")
+            print("-" * 55)
+
+if __name__ == "__main__":
+    main()
